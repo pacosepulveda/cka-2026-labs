@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-settings
+data:
+  MODE: training
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: report-web}
+  template:
+    metadata:
+      labels: {app: report-web}
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.28-alpine
+          env:
+            - name: APP_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: app-settings
+                  key: APP_MODE
+          readinessProbe:
+            httpGet: {path: /missing, port: 80}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 128Mi}

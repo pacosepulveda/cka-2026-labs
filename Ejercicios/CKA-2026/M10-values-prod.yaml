@@ -1,0 +1,8 @@
+replicaCount: 2
+image:
+  tag: "1.28-alpine"
+service:
+  type: ClusterIP
+html:
+  title: "CKA M10 PROD"
+  body: "Configuracion de produccion"

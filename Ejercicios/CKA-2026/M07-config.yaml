@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reporting-config
+data:
+  MODE: training
+  wrong.properties: "mode=training"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: reporting-secret
+type: Opaque
+stringData:
+  wrong-key: demo-only
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reporting-web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.28-alpine
+      env:
+        - name: APP_MODE
+          valueFrom:
+            configMapKeyRef:
+              name: reporting-config
+              key: MODE
+        - name: DEMO_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: reporting-secret
+              key: token
+      volumeMounts:
+        - name: config
+          mountPath: /etc/reporting
+          readOnly: true
+  volumes:
+    - name: config
+      configMap:
+        name: reporting-config
+        items:
+          - key: application.properties
+            path: application.properties

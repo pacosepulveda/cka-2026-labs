@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tienda-web
+  labels:
+    app: tienda-web
+    modulo: "5"
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: tienda-web
+  template:
+    metadata:
+      labels:
+        app: tienda-web
+        version: v1
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.28-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tienda-web
+  labels:
+    app: tienda-web
+    modulo: "5"
+spec:
+  type: ClusterIP
+  selector:
+    app: tienda-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

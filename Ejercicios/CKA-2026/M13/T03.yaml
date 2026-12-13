@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-worker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: nonexistent-worker
+  containers:
+    - name: worker
+      image: busybox:1.36
+      command: ["sh","-c","sleep 36000"]
+      resources:
+        requests: {cpu: 50m, memory: 32Mi}
+        limits: {cpu: 100m, memory: 64Mi}

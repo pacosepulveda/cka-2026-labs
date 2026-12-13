@@ -1,0 +1,75 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-once
+  namespace: cka-m08-b
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: report-once
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: cka.lab/pool
+                    operator: In
+                    values:
+                      - batch
+      containers:
+        - name: report
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Generating one-shot report..."
+              date
+              sleep 10
+              echo "Report completed."
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report-cron
+  namespace: cka-m08-b
+spec:
+  schedule: "*/1 * * * *"
+  timeZone: Etc/UTC
+  startingDeadlineSeconds: 30
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app: report-cron
+        spec:
+          restartPolicy: Never
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: cka.lab/pool
+                        operator: In
+                        values:
+                          - batch
+          containers:
+            - name: report
+              image: busybox:1.36
+              command:
+                - sh
+                - -c
+                - |
+                  echo "Running scheduled report..."
+                  date
+                  sleep 20
+                  echo "Scheduled report completed."

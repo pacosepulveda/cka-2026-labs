@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aquila-ingress
+  namespace: aquila
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: aquila.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portal-service
+                port: {number: 80}
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api-v1-service
+                port: {number: 80}
+    - host: backoffice.aquila.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: backoffice-service
+                port: {number: 80}
