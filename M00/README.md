@@ -17,7 +17,7 @@ Ejecuta los comandos desde la raíz de la copia local del repositorio, salvo ind
 **Guías:** [Docker-Compose.md](../Ejercicios/CKA-2026/Docker-Compose.md) · [Instalacion.md](../Ejercicios/CKA-2026/Instalacion.md).
 
 - [preflight-node.sh](../scripts/preflight-node.sh)
-- [prepare-cka-node.sh](../scripts/prepare-cka-node.sh)
+- Si worker2 está limpio, completar primero la [preparación común manual](../Ejercicios/CKA-2026/Instalacion.md#preparación-manual-de-los-nodos) antes de instalar Docker.
 
 ## Al terminar
 

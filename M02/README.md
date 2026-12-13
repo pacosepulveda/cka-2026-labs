@@ -14,10 +14,10 @@ Ejecuta los comandos desde la raíz de la copia local del repositorio, salvo ind
 
 ## P02-A · Instalación
 
-**Guías:** [Instalacion.md](../Ejercicios/CKA-2026/Instalacion.md).
+**Procedimiento principal:** [Instalación manual, paso a paso](../Ejercicios/CKA-2026/Instalacion.md#preparación-manual-de-los-nodos). Ejecutar y verificar cada bloque; no usar el script para sustituir la práctica.
 
 - [preflight-node.sh](../scripts/preflight-node.sh)
-- [prepare-cka-node.sh](../scripts/prepare-cka-node.sh)
+- [prepare-cka-node.sh](../scripts/prepare-cka-node.sh) (solo contingencia, nodo limpio y autorización del instructor)
 
 ## P02-B · Diagnóstico del API Server (opcional)
 

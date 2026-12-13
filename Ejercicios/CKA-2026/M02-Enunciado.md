@@ -11,7 +11,7 @@
 | Aceptación | MASTER | API, Calico, kube-proxy y CoreDNS operativos |
 
 1. Comprueba recursos, IP privadas y ausencia de solapamiento VPC/Pod/Service CIDR. No modificar Security Groups automáticamente.
-2. En nodos todavía limpios, ejecuta preflight y preparación según la guía. Worker2: comprueba la transición M00, no vuelvas a ejecutar el script que exige nodo limpio.
+2. En nodos todavía limpios, realiza preflight y la preparación manual por bloques según la guía, comprobando cada resultado. El script de preparación queda reservado para contingencia autorizada. Worker2: comprueba la transición M00, no vuelvas a ejecutar el script que exige nodo limpio.
 3. En MASTER crea la configuración kubeadm v1beta4 con IP privada real; valida, descarga imágenes, ejecuta preflight e init. No ignores errores.
 4. En MASTER instala kubeconfig con permisos 600; inspecciona static Pods y readyz. CoreDNS Pending y nodo NotReady antes del CNI pueden ser normales.
 5. Descarga y verifica Calico según la guía. Aplica exclusivamente el cambio ensayado a VXLAN Always. Comprueba rollout e IPPool.
