@@ -1,102 +1,83 @@
-# CKA 2026 — Laboratorios del curso
+# Kubernetes Administration & CKA Preparation — Laboratorios
 
-Material de laboratorio para los alumnos de **Kubernetes Administration & CKA Preparation** (5 jornadas). Este repositorio contiene los enunciados de las prácticas, manifiestos, guías de instalación y mantenimiento, y los scripts de preparación de nodos.
+Repositorio de prácticas de administración de Kubernetes. Contiene los enunciados, guías, scripts y manifiestos que necesitas para trabajar en tu clúster de laboratorio.
 
-> **Importante:** este repositorio **no** incluye las presentaciones, las soluciones del instructor ni el material del simulacro final (M14), que se distribuirá personalmente cuando comience.
+## Empezar
 
-## Objetivo del curso
-
-Preparar la administración práctica de un clúster Kubernetes de tres nodos y la certificación **CKA (Certified Kubernetes Administrator)**: instalación desde cero con `kubeadm`, cargas de trabajo, almacenamiento, red, seguridad, mantenimiento del clúster, empaquetado con Helm y Kustomize, y un taller intensivo de troubleshooting con simulacro final.
-
-## Requisitos previos
-
-- **Tres nodos desechables y autorizados** (1 `master` + 2 `workers`), Ubuntu 22.04.5 LTS amd64, acceso SSH con privilegios `sudo`.
-- Clúster individual de laboratorio: **nunca producción** y nunca un nodo con un clúster existente.
-- Solo **IP privadas**; sin balanceadores de nube ni recursos adicionales del proveedor.
-- Conocimientos básicos de Linux, redes (IP, puertos, DNS) y contenedores.
-
-## Arquitectura del entorno
-
-| Componente | Valor |
-|---|---|
-| SO | Ubuntu 22.04.5 LTS amd64 (kernel 6.8) |
-| Runtime | containerd 2.3.6 (cgroups v2, SystemdCgroup=true) |
-| Kubernetes inicial | **1.36.8** (kubeadm/kubelet/kubectl 1.36.8-1.1) |
-| Kubernetes tras M09 | **1.37.4** |
-| CNI | Calico v3.33.1, backend VXLAN (IPIP Never) |
-| Pod CIDR | 192.168.0.0/16 |
-| Service CIDR | 10.96.0.0/12 |
-| Nodos de ejemplo | master 10.0.0.100 · worker1 10.0.0.101 · worker2 10.0.0.102 (adaptar a tu entorno) |
-| Metrics Server | v0.9.1 |
-| Local Path Provisioner | v0.0.38 |
-| Helm | v4.3.3 |
-| Ingress | F5 NGINX Ingress Controller 5.8.0 (chart OCI 2.9.0) |
-| Gateway API | NGINX Gateway Fabric 2.9.0 (CRDs standard v2.9.0) |
-| Docker CE (solo worker2, M00) | 29.10.2 · Compose plugin 2.40.3 |
-
-> **Kubernetes comienza en 1.36.8 y se actualiza a 1.37.4 durante M09** (mantenimiento del clúster, jornada 4). No adelantes el upgrade: las prácticas de J1–J3 están diseñadas sobre 1.36.8.
-
-## Clonación
+Clona el repositorio en el entorno indicado por el instructor:
 
 ```bash
 git clone https://github.com/pacosepulveda/cka-2026-labs.git
 cd cka-2026-labs
 ```
 
-Ejecuta los comandos de las prácticas **desde la raíz del repositorio**, tal y como indican los enunciados.
+Si ya tienes una copia, comprueba que no tienes cambios locales pendientes antes de actualizarla con `git pull --ff-only`.
 
-## Organización
+**Abre el módulo que indique el instructor en el índice siguiente.** Dentro encontrarás su enunciado y enlaces a los recursos de cada práctica. Ejecuta los comandos desde la raíz de la copia local (`cka-2026-labs/`), salvo indicación expresa del enunciado.
 
-```
-Ejercicios/CKA-2026/            Enunciados y manifiestos del curso actual (M00–M13)
-  ├── Instalacion.md            Guía completa de instalación (Docker, containerd, kubeadm)
-  ├── Docker-Compose.md         Guía de Docker y Compose (M00)
-  ├── Mantenimiento.md          Guía de backup, upgrade y restauración (M09)
-  ├── MXX-Enunciado.md          Enunciado de cada práctica
-  └── M13/T03.yaml … T07.yaml   Escenarios del taller de troubleshooting
-Ejercicios/CRD/                 Laboratorio de CRD y controlador (M10)
-Ejercicios/Modulo10/modulo10-chart/   Chart Helm de la práctica M10
-Ejercicios/Modulo12/GatewayAPI/yaml/  Manifiestos Gateway API (M12)
-Ejercicios/Modulo3/             Ejercicios de red citados por M03
-scripts/                        Scripts de preparación y comprobación de nodos
-```
+## Módulos
 
-## Orden de impartición por jornadas
+El índice está ordenado por identificador para facilitar la búsqueda, no establece un calendario ni una secuencia obligatoria de impartición.
 
-| Jornada | Módulos | Práctica |
-|---|---|---|
-| **J1** | M00 · M01 · M02 · M03 (1ª parte) | Docker y Compose · conceptos · instalación kubeadm · red |
-| **J2** | M03 (fin) · M04 · M05 · M08 | Red · workloads · probes/escalado · HPA/scheduling |
-| **J3** | M06 · M07 · M11 · M12 | Escenarios de fallo · almacenamiento · NetworkPolicy/RBAC · Ingress y Gateway API |
-| **J4** | M09 · M10 · M13 (1ª parte) | Mantenimiento y upgrade 1.36.8 → 1.37.4 · Helm/CRD · troubleshooting (1ª parte) |
-| **J5** | M13 (fin) · M14 | Troubleshooting · simulacro CKA (material entregado por el instructor) |
+| Módulo | Contenido |
+|---|---|
+| [M00 — Docker y Docker Compose](M00/) | Trabajar con imágenes, contenedores, redes, volúmenes y Compose; preparar worker2 para Kubernetes. |
+| [M01 — Introducción a Kubernetes y CKA](M01/) | Comprender el modelo declarativo, el papel de Kubernetes y los fundamentos de la certificación. |
+| [M02 — Instalación del clúster con kubeadm](M02/) | Instalar y verificar un clúster de tres nodos con Kubernetes 1.36.8, containerd y Calico. |
+| [M03 — Arquitectura y networking](M03/) | Identificar los componentes del clúster y comprobar conectividad entre Pods, Calico y DNS interno. |
+| [M04 — API y kubectl](M04/) | Operar recursos de la API, investigar estados de contenedores y trabajar con namespaces, selectores y reconciliación. |
+| [M05 — Workloads](M05/) | Gestionar Deployments, StatefulSets y DaemonSets; practicar escalado, rollout, rollback y probes. |
+| [M06 — Services y DNS](M06/) | Diagnosticar acceso HTTP, selectores, EndpointSlices, DNS entre namespaces y NodePort. |
+| [M07 — Almacenamiento y configuración](M07/) | Gestionar ConfigMaps, Secrets, emptyDir y almacenamiento persistente estático y dinámico. |
+| [M08 — Scheduling, Jobs y HPA](M08/) | Controlar la planificación de Pods, ejecutar cargas por lotes y utilizar métricas para escalar aplicaciones. |
+| [M09 — Mantenimiento del clúster](M09/) | Inventariar, respaldar, actualizar y recuperar Kubernetes y etcd. |
+| [M10 — Helm, Kustomize y extensibilidad](M10/) | Empaquetar aplicaciones, personalizar manifiestos y entender la extensión de la API mediante CRD y controlador. |
+| [M11 — RBAC y NetworkPolicy](M11/) | Aplicar mínimo privilegio y comprobar flujos de red permitidos y denegados. |
+| [M12 — Ingress y Gateway API](M12/) | Publicar aplicaciones HTTP por hostname y ruta, distribuir tráfico entre versiones y diagnosticar referencias de backend. |
+| [M13 — Troubleshooting](M13/) | Resolver incidencias de infraestructura y aplicaciones mediante diagnóstico, corrección mínima y pruebas funcionales. |
 
-## Enunciados
+El material de preparación y simulacro de CKA (M14) está reservado y se proporcionará por separado si procede.
 
-- M00 — Docker y Docker Compose: [`Ejercicios/CKA-2026/M00-Enunciado.md`](Ejercicios/CKA-2026/M00-Enunciado.md)
-- M01 — Introducción a Kubernetes y CKA (módulo teórico, sin práctica de laboratorio)
-- M02 — Instalación del clúster con kubeadm: [`Ejercicios/CKA-2026/M02-Enunciado.md`](Ejercicios/CKA-2026/M02-Enunciado.md) · diagnóstico opcional: [`M02B-Enunciado.md`](Ejercicios/CKA-2026/M02B-Enunciado.md)
-- M03 — Red: [`Ejercicios/CKA-2026/M03-Enunciado.md`](Ejercicios/CKA-2026/M03-Enunciado.md) · ejercicios: [`Ejercicios/Modulo3/Ejercicios Modulo 3.md`](Ejercicios/Modulo3/Ejercicios%20Modulo%203.md)
-- M04 — Workloads: [`Ejercicios/CKA-2026/M04-Enunciado.md`](Ejercicios/CKA-2026/M04-Enunciado.md)
-- M05 — Probes, escalado y StatefulSets: [`Ejercicios/CKA-2026/M05-Enunciado.md`](Ejercicios/CKA-2026/M05-Enunciado.md)
-- M06 — Escenario guiado: [`Ejercicios/CKA-2026/M06-Enunciado.md`](Ejercicios/CKA-2026/M06-Enunciado.md)
-- M07 — Almacenamiento: [`Ejercicios/CKA-2026/M07-Enunciado.md`](Ejercicios/CKA-2026/M07-Enunciado.md)
-- M08 — HPA, CronJobs y scheduling: [`Ejercicios/CKA-2026/M08-Enunciado.md`](Ejercicios/CKA-2026/M08-Enunciado.md)
-- M09 — Mantenimiento y upgrade: [`Ejercicios/CKA-2026/M09-Enunciado.md`](Ejercicios/CKA-2026/M09-Enunciado.md) · guía: [`Mantenimiento.md`](Ejercicios/CKA-2026/Mantenimiento.md)
-- M10 — Helm y CRD: [`Ejercicios/CKA-2026/M10-Enunciado.md`](Ejercicios/CKA-2026/M10-Enunciado.md) · chart: [`Ejercicios/Modulo10/modulo10-chart/`](Ejercicios/Modulo10/modulo10-chart/) · CRD: [`Ejercicios/CRD/`](Ejercicios/CRD/)
-- M11 — NetworkPolicy y RBAC: [`Ejercicios/CKA-2026/M11-Enunciado.md`](Ejercicios/CKA-2026/M11-Enunciado.md)
-- M12 — Ingress y Gateway API: [`Ejercicios/CKA-2026/M12-Enunciado.md`](Ejercicios/CKA-2026/M12-Enunciado.md)
-- M13 — Taller de troubleshooting: [`Ejercicios/CKA-2026/M13-Enunciado.md`](Ejercicios/CKA-2026/M13-Enunciado.md)
-- M14 — Simulacro: **material reservado**, entregado por el instructor el día del simulacro.
+## Entorno del laboratorio
 
-## Guías transversales
+- Tres nodos propios, desechables y autorizados: un control plane (MASTER) y dos workers.
+- Ubuntu 22.04.5 LTS amd64, acceso SSH y privilegios sudo.
+- Conocimientos básicos de Linux, redes y contenedores.
+- Solo IP privadas para las comunicaciones de las prácticas; no crear balanceadores ni recursos adicionales del proveedor.
 
-- Instalación completa del entorno (Docker, containerd, Kubernetes): [`Ejercicios/CKA-2026/Instalacion.md`](Ejercicios/CKA-2026/Instalacion.md) · scripts: [`scripts/prepare-cka-node.sh`](scripts/prepare-cka-node.sh) · [`scripts/preflight-node.sh`](scripts/preflight-node.sh)
-- Docker y Compose: [`Ejercicios/CKA-2026/Docker-Compose.md`](Ejercicios/CKA-2026/Docker-Compose.md)
-- Actualización y mantenimiento del clúster: [`Ejercicios/CKA-2026/Mantenimiento.md`](Ejercicios/CKA-2026/Mantenimiento.md)
+### Versiones de referencia
 
-## Normas del laboratorio
+| Componente | Versión o configuración |
+|---|---|
+| Kubernetes | 1.36.8 inicial; actualización a 1.37.4 en M09 |
+| containerd | 2.3.6, cgroups v2, SystemdCgroup=true |
+| Calico | v3.33.1, VXLAN Always, IPIP Never |
+| Pod CIDR / Service CIDR | 192.168.0.0/16 / 10.96.0.0/12 |
+| Docker / Compose / Buildx (solo worker2 en M00) | 29.10.2 / 2.40.3 / 0.39.1 |
+| Metrics Server | v0.9.1 |
+| Local Path Provisioner | v0.0.38 |
+| Helm / Kustomize integrado | v4.3.3 / v5.8.1 |
+| F5 NGINX Ingress Controller | 5.8.0, chart OCI 2.9.0 |
+| NGINX Gateway Fabric | 2.9.0, Gateway API CRDs estándar del tag v2.9.0 |
 
-- Clúster individual y desechable: cada alumno trabaja sobre su propio entorno autorizado.
-- No consultar soluciones durante los intentos de troubleshooting; registrar PASS/FAIL/NOT RUN según tus evidencias.
-- No publicar backups, tokens ni credenciales. No abrir los grupos de seguridad a Internet.
+Realiza el upgrade de Kubernetes únicamente cuando lo indique el instructor durante M09. No sustituyas las versiones fijadas por `latest`.
+
+## Guías de referencia
+
+- [Instalación de Kubernetes y preparación de nodos](Ejercicios/CKA-2026/Instalacion.md)
+- [Docker y Docker Compose](Ejercicios/CKA-2026/Docker-Compose.md)
+- [Mantenimiento, actualización y recuperación](Ejercicios/CKA-2026/Mantenimiento.md)
+
+## Cómo está organizado el repositorio
+
+Los directorios `M00/` a `M13/` son los puntos de entrada para navegar por las prácticas. [Ejercicios/](Ejercicios/) y `scripts/` contienen los archivos técnicos a los que enlazan los módulos. Se mantienen sus rutas originales para que los comandos de las guías y materiales del curso funcionen sin cambios.
+
+No necesitas explorar los directorios técnicos para localizar una práctica: utiliza el índice de módulos.
+
+## Normas de trabajo
+
+- Trabaja exclusivamente en tu clúster de laboratorio autorizado, nunca en producción.
+- Comprueba contexto, namespace, nodo y precondiciones antes de cada operación.
+- No borres recursos ajenos, credenciales ni datos de otros ejercicios; conserva los respaldos.
+- No consultes soluciones durante los intentos de diagnóstico; registra las evidencias y el resultado real.
+- Las presentaciones y soluciones del instructor no forman parte de este repositorio.

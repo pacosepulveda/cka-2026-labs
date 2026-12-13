@@ -1,6 +1,6 @@
 # M12 — Ingress y Gateway API (90 min con teoría)
 
-MASTER, raíz del repositorio. Tres nodos Ready 1.36.8, línea base de J3 conforme al calendario de impartición (el upgrade a 1.37.4 se realiza en M09, en J4); Helm 4.3.3, API/DNS operativos. Solo IP privadas, sin nuevos recursos AWS. Comprobar ausencia de aquila y de instalaciones homónimas; si existen, detenerse y revisar con instructor. No ejecutar limpieza masiva del material legado.
+MASTER, raíz del repositorio. Tres nodos Ready 1.36.8, línea base previa al upgrade a 1.37.4 de M09; Helm 4.3.3, API/DNS operativos. Solo IP privadas, sin nuevos recursos AWS. Comprobar ausencia de aquila y de instalaciones homónimas; si existen, detenerse y revisar con instructor. No ejecutar limpieza masiva del material legado.
 
 ## P12-A — Ingress (25 min)
 Instalar F5 NGINX Ingress Controller 5.8.0, chart OCI 2.9.0, según solución. Verificar IngressClass nginx, imagen, NodePort dinámico y externalTrafficPolicy Cluster. Crear aquila y aplicar M12-aquila.yaml. Esperar los cinco Deployments Ready. Aplicar M12-ingress.yaml y probar desde MASTER las IP privadas de los tres nodos con Host aquila.local y backoffice.aquila.local, rutas / y /api. Verificar contenido portal, API v1 y backoffice. No usar rewrite específico de ingress-nginx comunitario. Eliminar solo aquila-ingress al finalizar; conservar controlador y aplicaciones.

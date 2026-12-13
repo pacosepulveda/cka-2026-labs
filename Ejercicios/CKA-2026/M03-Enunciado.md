@@ -1,4 +1,4 @@
-# P03 — Arquitectura y conectividad (45 min de práctica, J2)
+# P03 — Arquitectura y conectividad (45 min de práctica)
 
 **Objetivo:** diferenciar componentes y demostrar HTTP directo en el mismo nodo y entre workers, DNS interno y configuración Calico. **Prerrequisitos:** P02-A PASS; nombres de nodos del baseline; acceso a la imagen nginx:1.28-alpine. **Nodo de ejecución:** MASTER para kubectl; WORKERS para inspección local.
 
