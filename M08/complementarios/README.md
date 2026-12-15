@@ -12,7 +12,7 @@ En extra-m08-e01 crea tres Pods independientes con BusyBox 1.36 y un comando de 
 
 ## E02 — Presupuesto agregado del namespace
 
-En extra-m08-e02 utiliza únicamente ResourceQuota y LimitRange de Ejercicios/CKA-2026/M08-scheduling.yaml (no incluyas el Pod selected). Crea dos Pods BusyBox de espera sin declarar resources. Comprueba los valores inyectados y el consumo de cuota. Intenta admitir mediante dry-run server un tercer Pod con requests y limits de CPU de 250m, request de memoria 32Mi y limit de 128Mi. Identifica qué límite impide su admisión. Ajusta únicamente su request de CPU a 100m y repite dry-run server, sin persistir el tercer Pod.
+En extra-m08-e02 utiliza únicamente ResourceQuota y LimitRange de Ejercicios/CKA-2026/M08-scheduling.yaml (no incluyas el Pod selected). En la copia de ResourceQuota cambia únicamente el máximo agregado limits.cpu a 700m antes de aplicarla; conserva el resto de valores. Crea dos Pods BusyBox de espera sin declarar resources. Comprueba los valores inyectados y el consumo de cuota. Intenta admitir mediante dry-run server un tercer Pod con requests y limits de CPU de 250m, request de memoria 32Mi y limit de 128Mi. Identifica qué límite impide su admisión. Ajusta únicamente su request de CPU a 100m y repite dry-run server, sin persistir el tercer Pod.
 
 **Aceptación:** dos Pods con recursos predeterminados, rechazo inicial por cuota de requests.cpu, segunda validación aceptada y ausencia del tercer Pod. Distingue rechazo de admisión de Pending.
 
