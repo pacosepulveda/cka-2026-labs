@@ -1,66 +1,89 @@
 # M00 — Docker y Docker Compose · Enunciado del alumno
 
-**Duración:** 120 minutos de módulo, combinando explicación y práctica. **Nodo:** exclusivamente `kubernetes-worker2`, ANTES de `kubeadm join`. **Estado de este documento:** creado y revisado contra el ensayo del 12-12-2026; no ejecutado de extremo a extremo como esta guía.
+## Objetivos y preparación
 
-## Objetivos
-- Diferenciar imagen, contenedor, runtime, red y volumen.
-- Ejecutar, inspeccionar y construir un contenedor Docker.
-- Declarar y verificar una aplicación con Docker Compose V2.
-- Comprobar persistencia, conectividad por DNS y limpieza.
-- Dejar `worker2` preparado para integrarse mediante containerd/CRI.
+Trabajarás con imágenes, contenedores, redes y volúmenes de Docker, construirás una imagen propia y desplegarás una aplicación con Compose. Finalmente dejarás el nodo preparado para Kubernetes.
 
-## Prerrequisitos
+**Nodo:** exclusivamente `kubernetes-worker2`, antes de incorporarlo al clúster mediante kubeadm. Si ya forma parte del clúster, no repitas esta práctica sobre él.
+
 - Tres EC2 individuales del alumno, Ubuntu 22.04.5 y discos de 30 GB.
-- Acceso SSH y `sudo` en worker2 limpio, sin clúster ya configurado.
-- Preflight del [procedimiento de instalación](Instalacion.md). Docker solo en worker2.
-- Repositorios APT Docker preparados conforme al [ensayo](Docker-Compose.md), sin conflictos entre `containerd.io` y `containerd`.
-- Versiones congeladas: Docker 29.10.2, Compose 2.40.3, Buildx 0.39.1, containerd 2.3.6. No instalar `latest`.
+- Acceso SSH y sudo en worker2 limpio.
+- Preflight según [Instalacion.md](Instalacion.md) y repositorios APT según [Docker-Compose.md](Docker-Compose.md).
+- Versiones fijadas: Docker 29.10.2, Compose 2.40.3, Buildx 0.39.1 y containerd 2.3.6. No instalar latest.
+- No instalar Docker en MASTER ni WORKER1, añadir usuarios al grupo docker ni publicar puertos en todas las interfaces.
 
-> **Regla:** no instalar Docker en master ni en worker1. No añadir el usuario al grupo `docker` (equivale a privilegios elevados). No exponer los puertos a `0.0.0.0`.
+## P00-A — Instalación y primer contenedor
 
-## Tarea 1 — Preflight y Docker (worker2)
-1. Comprueba nombre y versión de Ubuntu, estado de containerd, Docker y Compose.
-2. Si Docker no está instalado, sigue **exactamente** [Docker-Compose.md](Docker-Compose.md): copia de iptables, simulación APT, inspección de la simulación, instalación del conjunto de paquetes fijados y `apt-mark hold`. Detén el procedimiento si la simulación reemplaza containerd o elimina paquetes inesperados.
-3. Ejecuta `hello-world` y explica la diferencia entre imagen y contenedor.
-4. Inicia `nginx:1.28-alpine` con el nombre `cka-web`, publica `127.0.0.1:8081:80`, verifica HTTP desde worker2, examina logs e inspect, y elimina este contenedor.
+1. Conéctate por SSH a WORKER2. Comprueba hostname, versión de Ubuntu y si ya existen los paquetes o servicios Docker y containerd.
+2. Si Docker no está instalado, sigue manualmente [Docker-Compose.md](Docker-Compose.md): respaldo de iptables, simulación APT, inspección de la simulación, instalación del conjunto de paquetes fijado y apt-mark hold. Detente si la simulación sustituye containerd o elimina paquetes inesperados.
+3. Comprueba versiones de Docker, Compose y Buildx; ejecuta hello-world con sudo y consulta las imágenes y los contenedores existentes, incluidos los detenidos.
+4. Explica qué diferencia existe entre la imagen hello-world y el contenedor que se ha ejecutado.
+5. Crea un contenedor con estas características:
 
-**Evidencia:** versión Docker/Compose, ejecución exitosa de hello-world, HTTP 200 y ausencia de `cka-web` al finalizar.
+| Propiedad | Valor |
+| --- | --- |
+| Nombre | cka-web |
+| Imagen | nginx:1.28-alpine |
+| Modo | Segundo plano |
+| Puerto publicado | 127.0.0.1:8081 |
+| Puerto del contenedor | 80 |
 
-## Tarea 2 — Build de una imagen (worker2)
-1. Crea `$HOME/cka-docker-test/` y un fichero `index.html` con el texto `Kubernetes CKA - Docker Test`.
-2. Crea un Dockerfile basado en `nginx:1.28-alpine` que copie ese archivo a la ruta de documentos de NGINX.
-3. Ejecuta `sudo docker build -t cka-web:local .`, comprueba la imagen y explica el contexto de build.
+6. Desde WORKER2, solicita HTTP a 127.0.0.1:8081 y verifica código 200. Consulta docker ps, logs e inspect; identifica imagen, IP interna y mapeo de puertos.
+7. Detén y elimina solo cka-web. Comprueba que ya no existe y que la imagen sigue disponible.
 
-**Evidencia:** imagen `cka-web:local` y Dockerfile sin secretos.
+## P00-B — Construcción de una imagen
 
-## Tarea 3 — Compose V2 (worker2)
-1. Crea `compose.yaml` con servicio `web` construido localmente (puerto `127.0.0.1:8080:80`), servicio `redis` con imagen `redis:7.4-alpine`, `redis-server --appendonly yes`, volumen `redis-data:/data` y healthcheck `redis-cli ping`.
-2. Ejecuta `sudo docker compose config` antes del arranque.
-3. Inicia la aplicación con `sudo docker compose up -d --build --wait` y comprueba su estado.
-4. Comprueba HTTP 200 desde worker2 y la respuesta `PONG` de Redis a través del nombre `redis`.
-5. Guarda `course=CKA` en Redis, reinicia solamente Redis y comprueba que recupera `CKA`.
+1. Crea el directorio `$HOME/cka-docker-test/` y sitúate en él.
+2. Crea index.html con el texto `Kubernetes CKA - Docker Test`.
+3. Crea un Dockerfile basado en nginx:1.28-alpine que copie index.html a /usr/share/nginx/html/index.html. No incluyas credenciales.
+4. Construye la imagen con el nombre y tag cka-web:local mediante docker build, usando ese directorio como contexto.
+5. Lista imágenes y verifica el nuevo nombre y tag. Explica qué son el contexto de build y una capa de imagen.
 
-**Evidencia:** Compose config válido, dos servicios, HTTP 200, `PONG`, `OK` y `CKA`. **No** hace falta abrir puertos en AWS.
+## P00-C — Aplicación con Docker Compose
 
-## Tarea 4 — Diagnóstico guiado (worker2)
-- Si `curl` falla, localiza el contenedor, revisa el mapeo de puerto, `docker compose ps`, `docker compose logs` y la respuesta desde loopback.
-- Si Redis no responde, verifica nombre del servicio, estado del healthcheck y los logs; no borres el volumen hasta recuperar la prueba.
-- Explica por qué el error `NXDOMAIN` en una consulta `nslookup` afectada por el dominio de búsqueda de EC2 no demuestra por sí solo un fallo de la red Compose.
+Crea en ese mismo directorio un fichero compose.yaml con estas características:
 
-## Tarea 5 — Limpieza y transición a Kubernetes (worker2)
-1. Ejecuta el bloque **Transición obligatoria** de [Docker-Compose.md](Docker-Compose.md), incluida la captura de reglas iptables posterior a Docker, el `down --volumes --rmi local`, la detención/deshabilitación de Docker y el reinicio del host.
-2. Tras reconectar por SSH, comprueba: Docker y socket inactivos, containerd activo, ausencia de `docker0` y reglas Docker residuales, FORWARD compatible con el preflight, `net.ipv4.ip_forward=1`, RuntimeReady=true y NetworkReady=false (aún no hay CNI), SystemdCgroup=true, sandbox `pause:3.10.2`.
-3. **Solo si todas las comprobaciones se cumplen**, considera worker2 apto para `kubeadm join` en M02.
+| Servicio | Imagen o construcción | Configuración |
+| --- | --- | --- |
+| web | Build local del Dockerfile | 127.0.0.1:8080:80 |
+| redis | redis:7.4-alpine | redis-server --appendonly yes |
+| redis | Volumen redis-data | Montado en /data |
+| redis | Healthcheck | redis-cli ping |
 
-**No ejecutar:** `docker system prune` global, `iptables -F`, `kubeadm reset` o borrado manual de rutas del runtime.
+1. Declara el volumen nombrado redis-data. No publiques el puerto Redis en el host.
+2. Valida la definición con docker compose config antes del arranque.
+3. Inicia los servicios en segundo plano con construcción de la imagen y espera de salud mediante las opciones de Compose descritas en la guía.
+4. Consulta docker compose ps. Comprueba que web está activo y redis healthy.
+5. Desde WORKER2, accede a http://127.0.0.1:8080 y comprueba HTTP 200 y tu texto personalizado.
+6. Desde el servicio redis, utiliza redis-cli con el hostname redis para realizar PING; debe responder PONG. Guarda la clave course con valor CKA y comprueba que la escritura devuelve OK.
+7. Reinicia únicamente el servicio redis. Cuando esté operativo, consulta la clave course sin volver a escribirla. Debe devolver CKA.
+8. Inspecciona la red y el volumen creados por Compose; explica por qué el servicio redis se puede localizar por nombre y qué función tiene el volumen.
+
+## P00-D — Diagnóstico
+
+Si HTTP falla, comprueba el estado del servicio, sus logs, el mapeo de puertos y la respuesta desde loopback. Si Redis falla, verifica el nombre del servicio, healthcheck, red y logs. No borres el volumen para intentar solucionar un fallo. Una consulta nslookup afectada por dominios de búsqueda de EC2 puede devolver NXDOMAIN sin que ello demuestre por sí solo un fallo de la red Compose.
+
+## P00-E — Limpieza y transición a Kubernetes
+
+1. Sigue el bloque **Transición obligatoria** de [Docker-Compose.md](Docker-Compose.md), incluyendo captura de reglas iptables posterior a Docker, docker compose down con eliminación de volúmenes e imágenes locales del proyecto, detención y deshabilitación de Docker y reinicio del host.
+2. Reconecta por SSH y verifica los criterios siguientes antes de incorporar WORKER2 al clúster.
+
+| Comprobación | Resultado esperado |
+| --- | --- |
+| Docker y docker.socket | Inactivos |
+| containerd | Activo |
+| docker0 y reglas Docker residuales | Ausentes |
+| FORWARD | Compatible con el preflight |
+| net.ipv4.ip_forward | 1 |
+| CRI RuntimeReady | true |
+| CRI NetworkReady | false antes de instalar el CNI |
+| SystemdCgroup | true |
+| Sandbox | pause:3.10.2 |
+
+No ejecutes docker system prune global, iptables -F, kubeadm reset ni borres rutas del runtime manualmente.
 
 ## Validación final
-| Resultado | Criterio |
-| --- | --- |
-| PASS Docker | Docker 29.10.2, Compose 2.40.3, Buildx 0.39.1 |
-| PASS Web | HTTP 200 por 127.0.0.1:8080 durante el laboratorio |
-| PASS Redis | PONG y recuperación de CKA tras restart |
-| PASS Limpieza | Volumen/redes de Compose eliminados; Docker detenido |
-| PASS Transición | CRI listo, sin restos de Docker que interfieran con CNI |
 
-Ante un FAIL, detener la incorporación a Kubernetes y consultar al instructor. **La prueba histórica PASS corresponde al ensayo de referencia, no a cada nueva ejecución del alumno.**
+Conserva las versiones, el HTTP 200 de la web personalizada, PONG/OK/CKA de Redis y las evidencias de la transición. Solo si todas las comprobaciones son satisfactorias se considera WORKER2 preparado para M02. Si alguna falla, consulta al instructor antes de continuar.
+
+El procedimiento se ha revisado contra el ensayo de referencia; registra tus resultados reales, no los des por obtenidos.
