@@ -26,6 +26,10 @@ Ejecuta los comandos desde la raíz de la copia local del repositorio, salvo ind
 
 - [M05-probes.yaml](../Ejercicios/CKA-2026/M05-probes.yaml)
 
+## Ejercicios complementarios
+
+- [Retos de refuerzo y aplicación](complementarios/README.md) (opcionales, después de explicar los conceptos correspondientes).
+
 ## Al terminar
 
 Revisa los criterios de aceptación y limpieza del enunciado. Conserva los componentes y los respaldos que deban reutilizarse; elimina solo recursos propios conforme a las instrucciones.
