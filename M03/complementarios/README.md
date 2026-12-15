@@ -2,40 +2,36 @@
 
 [Volver al módulo](../README.md)
 
-Realiza únicamente los retos que indique el instructor. Son independientes de P03 y entre sí. Trabaja en tu clúster autorizado, con los tres nodos Ready. No modifiques componentes del sistema, CNI, firewall ni manifiestos estáticos. Utiliza nginx:1.28-alpine cuando se solicite NGINX.
+Realiza únicamente los retos que indique el instructor, después de explicar los conceptos correspondientes. Trabaja en tu clúster autorizado. No modifiques componentes del sistema, CNI, firewall ni manifiestos estáticos. Cada reto es independiente. E05 reutiliza el manifiesto P03: ejecútalo solo cuando la práctica P03 haya terminado y su namespace haya sido eliminado.
 
-## E01 — Inventario de capacidad
+## E01 — Inventario de direccionamiento
 
-El equipo de operaciones necesita un inventario de los tres nodos sin acceder por SSH. Obtén IP interna, versión de kubelet, sistema operativo, runtime, CPU y memoria (capacidad y asignable). Identifica el rol de cada nodo y explica por qué capacidad y asignable pueden diferir.
+Sin acceder por SSH, identifica las IP internas de los tres nodos, las IP de los Pods del sistema y las IP virtuales de los Services del sistema que dispongan de ClusterIP. Clasifica las direcciones en los tres espacios estudiados. Identifica el Service de DNS y el Service kubernetes.
 
-**Aceptación:** inventario de los tres nodos con las dos magnitudes diferenciadas. No se crean recursos.
+**Aceptación:** inventario con ejemplos de los tres espacios y explicación de sus diferencias. No se crean recursos.
 
 ## E02 — Estado y salud del clúster
 
-Un compañero afirma que tener los tres nodos Ready garantiza que el control plane funciona perfectamente. Obtén evidencias de las condiciones de los nodos, de la salud y disponibilidad del API Server y del estado de los Pods de sistema. Identifica qué comprobaciones no demuestran por sí mismas la salud de todo el clúster.
+Un compañero afirma que tener los tres nodos Ready garantiza que el control plane funciona perfectamente. Obtén evidencias de las condiciones de los nodos, de la salud y disponibilidad del API Server mediante livez y readyz y del estado de los Pods de sistema. Explica qué comprobaciones no demuestran por sí mismas la salud de todo el clúster.
 
 **Aceptación:** evidencias de los tres niveles y explicación de sus límites. No se crean recursos.
 
-## E03 — Del Pod al runtime
+## E03 — Tres perspectivas del control plane
 
-Crea el namespace extra-m03-e03 y un Pod runtime-test con NGINX. Identifica su UID, IP, nodo y container ID desde Kubernetes. Accede por SSH al nodo correspondiente y localiza el sandbox, contenedor e imagen mediante crictl. Relaciona los identificadores de ambas capas. No detengas ni elimines contenedores desde el runtime.
+En MASTER, identifica los cuatro componentes principales del control plane desde los manifiestos estáticos, desde los sandboxes y contenedores visibles con crictl y desde los mirror Pods de kube-system. Relaciona los componentes por sus nombres y explica qué componente gestiona su ejecución local.
 
-**Aceptación:** Pod Ready y correspondencia demostrada entre API, sandbox y contenedor.
+**Aceptación:** correspondencia de los cuatro componentes en las tres perspectivas. No se crean recursos ni se modifica ningún manifiesto.
 
-**Limpieza:** elimina exclusivamente el namespace extra-m03-e03.
+## E04 — Evidencias de la red Calico
 
-## E04 — Red del Pod frente a red del nodo
+Desde MASTER, identifica la configuración de los IPPools y los bloques de direcciones asociados a los nodos mediante los recursos de Calico estudiados. Desde cada worker, comprueba la interfaz vxlan.calico, la tabla de rutas y el estado de IP forwarding. Explica qué papel cumple cada elemento en la comunicación entre nodos.
 
-En el namespace extra-m03-e04 crea dos Pods NGINX, uno en cada worker, utilizando colocación explícita. Desde cada Pod inspecciona interfaces y tabla de rutas. Compara su IP con la del nodo y con el Pod CIDR asignado al nodo si existe. Explica cuál es la puerta de enlace observada y por qué no debe suponerse que coincide con la IP del nodo. No modifiques rutas.
-
-**Aceptación:** dos Pods Ready en workers distintos y evidencias de las interfaces y rutas de ambos; distinguir IP de Pod, IP del nodo y direccionamiento CNI.
-
-**Limpieza:** elimina exclusivamente el namespace extra-m03-e04.
+**Aceptación:** evidencias de los dos workers, modo VXLAN/IPIP y forwarding; distinguir direccionamiento y encapsulación. No se crean recursos ni se modifican rutas.
 
 ## E05 — DNS: distinguir nombre inexistente de fallo del servidor
 
-En extra-m03-e05 crea un Pod NGINX. Examina su resolv.conf. Consulta el nombre kubernetes.default.svc.cluster.local y después un nombre deliberadamente inexistente bajo el mismo dominio, por ejemplo no-existe-extra-m03-e05.default.svc.cluster.local (comprueba primero que no existe ese Service). Identifica el servidor consultado y compara las respuestas. Si nslookup no está disponible, utiliza un Pod de diagnóstico con busybox:1.36.1 en el mismo namespace.
+Comprueba que cka-m03 no existe; si existe, detente y consulta al instructor. Aplica Ejercicios/CKA-2026/M03-network.yaml desde la raíz del repositorio y espera a que sus Pods estén Ready. Desde web-w1, examina resolv.conf y consulta kubernetes.default.svc.cluster.local y después no-existe-extra-m03-e05.default.svc.cluster.local (comprueba primero que no existe ese Service). Identifica el servidor consultado y compara las respuestas. Si nslookup no está disponible, registra la limitación y consulta al instructor.
 
 **Aceptación:** resolución válida del primer nombre, respuesta negativa del segundo y explicación de la diferencia entre NXDOMAIN y timeout. No modifiques CoreDNS.
 
-**Limpieza:** elimina exclusivamente el namespace extra-m03-e05.
+**Limpieza:** elimina exclusivamente el namespace cka-m03 creado para este reto, verifica su desaparición y readyz.
