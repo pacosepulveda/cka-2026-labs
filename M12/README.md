@@ -32,6 +32,10 @@ Reutiliza las aplicaciones de P12-A. Instala los componentes fijados siguiendo l
 
 No abras el manifiesto corregido hasta completar el diagnóstico.
 
+## Ejercicios complementarios
+
+- [Retos de refuerzo y aplicación](complementarios/README.md) (opcionales, después de explicar los conceptos correspondientes y validar los controladores).
+
 ## Al terminar
 
 Revisa los criterios de aceptación y limpieza del enunciado. Conserva los componentes y los respaldos que deban reutilizarse; elimina solo recursos propios conforme a las instrucciones.
