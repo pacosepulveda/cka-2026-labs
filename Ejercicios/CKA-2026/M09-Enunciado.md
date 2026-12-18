@@ -34,7 +34,7 @@ Comprueba tres nodos Ready, versión inicial 1.36.8 y espacio suficiente. Identi
 
 ## P09-B — Actualización secuencial
 
-Utiliza la sección Upgrade de [Mantenimiento.md](Mantenimiento.md) y las instrucciones supervisadas del instructor. No sustituyas versiones, no uses --force general y no drenes ambos workers simultáneamente.
+Sigue la [guía paso a paso de P09-B](../../M09/P09-B-Actualizacion.md), que incluye todos los comandos por nodo, y utiliza la sección Upgrade de [Mantenimiento.md](Mantenimiento.md) como referencia técnica. Sigue las instrucciones supervisadas del instructor. No sustituyas versiones, no uses --force general y no drenes ambos workers simultáneamente.
 
 ### B.1. Actualizar MASTER
 
@@ -42,7 +42,7 @@ Utiliza la sección Upgrade de [Mantenimiento.md](Mantenimiento.md) y las instru
 2. Ejecuta el plan de actualización e identifica las versiones actuales y objetivo, incluida etcd.
 3. Realiza la transición etcd 3.6.8→3.6.11 según la guía, genera un nuevo backup verificado y prepara las imágenes requeridas.
 4. Ejecuta upgrade apply conforme a la guía. Comprueba API readyz y los componentes del control plane.
-5. Drena MASTER según el procedimiento antes de actualizar kubelet/kubectl. Instala las versiones fijadas y reinicia kubelet.
+5. Aplica cordon y drain a MASTER según el procedimiento antes de actualizar kubelet/kubectl. Instala las versiones fijadas y reinicia kubelet.
 6. Comprueba versión 1.37.4, Ready y aplica uncordon. Verifica API y la carga witness antes de continuar.
 
 ### B.2. Actualizar WORKER1 y WORKER2
@@ -51,7 +51,7 @@ Repite el siguiente bloque en WORKER1 y, solo tras aceptarlo, en WORKER2:
 
 1. En el worker correspondiente configura repositorio 1.37 y actualiza kubeadm en la versión fijada.
 2. Ejecuta kubeadm upgrade node conforme a la guía.
-3. Desde MASTER drena exclusivamente ese worker; examina las cargas desplazadas y cualquier PDB que impida el drain.
+3. Desde MASTER aplica cordon y drain exclusivamente a ese worker; examina las cargas desplazadas y cualquier PDB que impida el drain.
 4. En el worker instala kubelet y kubectl fijados y reinicia kubelet según la guía.
 5. Desde MASTER comprueba que el worker está Ready en 1.37.4, aplica uncordon y confirma que no está SchedulingDisabled.
 6. Verifica nuevamente witness 2/2 disponible y HTTP/DNS antes de pasar al siguiente nodo.
