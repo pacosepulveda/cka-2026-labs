@@ -2,6 +2,8 @@
 Ensayo del 12-12-2026: PASS en tres EC2 de laboratorio; no ejecutar en producción. Ver evidencias del ensayo (documento interno del instructor). Este documento consolida los comandos ensayados; no se ha ejecutado como un único guion. Cada bloque tiene precondiciones. Ejemplos de IP: master 10.0.0.100, workers .101/.102; adaptar a cada alumno. No publicar backups ni credenciales.
 
 ## Upgrade
+
+Para realizar la práctica, consulta la [guía paso a paso de P09-B](../../M09/P09-B-Actualizacion.md), con los comandos completos de cada nodo y sus comprobaciones.
 1. MASTER: comprobar /readyz, nodos y workloads; crear backup con etcdctl de la imagen activa, inspeccionar con etcdutl, conservar configuración y verificar SHA256. Usar nombres explícitos, no glob en directorios root 0700. Copia protegida fuera de EC2 recomendada.
 2. MASTER: cambiar repo APT de v1.36 a v1.37 (guardar copia original), apt-get update, apt-cache madison kubeadm kubelet kubectl; simular instalación y fijar kubeadm=1.37.4-1.1 (unhold, install, hold). Ejecutar sudo kubeadm upgrade plan v1.37.4.
 3. Antes de pasar de etcd 3.6.8 a 3.7.0, aplicar transición validada a 3.6.11. Descargar registry.k8s.io/etcd:3.6.11-0 con crictl. Copiar manifiesto original fuera de /etc/kubernetes/manifests; editar una copia, cambiar exclusivamente image a 3.6.11-0, revisar diff y mover copia a manifests/etcd.yaml. Esperar recuperación, verificar versión real con endpoint status, endpoint health, readyz y repetir plan. No reinstalar el clúster por indisponibilidad transitoria.
