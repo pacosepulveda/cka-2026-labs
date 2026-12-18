@@ -20,7 +20,7 @@ Ejecuta los comandos desde la raíz de la copia local del repositorio, salvo ind
 
 ## P09-B · Upgrade secuencial a 1.37.4
 
-Consulta el apartado correspondiente del enunciado; no requiere archivos adicionales de este repositorio.
+**[Guía paso a paso: actualización del clúster (P09-B)](P09-B-Actualizacion.md)** — comandos completos para MASTER, WORKER1 y WORKER2, transición de etcd y validación de cada nodo. Consulta también el enunciado.
 
 ## P09-C · Restauración de etcd
 
